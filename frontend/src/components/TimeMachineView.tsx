@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import type { CSSProperties, ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { myGroup } from '../lib/group'
 import { useI18n } from '../lib/i18n'
+import { useGroupT } from '../lib/i18n-group'
 import { usePracticeT } from '../lib/i18n-practice'
 import { R } from '../lib/i18n-replay'
 import type { ReplayKey } from '../lib/i18n-replay'
@@ -30,6 +32,8 @@ import type { View } from '../lib/views'
 import Caption from './brand/Caption'
 import Mascot from './brand/Mascot'
 import type { Mood } from './brand/Mascot'
+import PriceCredit from './PriceCredit'
+import RemindMe from './RemindMe'
 
 // The Time machine, as three scenes from the videos (reel.css):
 //   choosing a trip   one caption, the bar keeping the secret, the two trips
@@ -135,6 +139,7 @@ function Foot({ children }: { children?: ReactNode }) {
             <li>{tr('how3')}</li>
           </ul>
           <p>{tr('notAdvice')}</p>
+          <PriceCredit />
         </div>
       )}
     </div>
@@ -200,6 +205,9 @@ function Pick({
   onView: (v: View) => void
 }) {
   const { tr } = useReplayT()
+  const { tg } = useGroupT()
+  const [group] = useState(() => myGroup())
+  const { badGroup } = arrive()
   // the trip a link names comes first; otherwise the one in progress, then the first never finished
   const lead = linked?.id ?? game?.id ?? REPLAYS.find((s) => !played(s.id).finished)?.id ?? REPLAYS[0].id
   return (
@@ -218,6 +226,15 @@ function Pick({
           <p className="bubble text-[17px] text-balance">{tr('secret')}</p>
         </Says>
       </div>
+
+      {/* a class knows, before it starts, exactly what its trainer can see; a mistyped
+          address says so, or its visitor would be missing from the totals */}
+      {badGroup && (
+        <p role="alert" className="max-w-xl font-semibold text-down">
+          {tg('badLink')}
+        </p>
+      )}
+      {group && !badGroup && <p className="max-w-xl text-[15px] font-medium text-muted">{tg('inGroup', { g: group })}</p>}
 
       <div className="grid items-start gap-9 md:grid-cols-2 md:gap-10">
         {REPLAYS.map((s, i) => (
@@ -906,6 +923,7 @@ function End({
               {tr('again')}
             </button>
           </div>
+          <RemindMe from="replay" className="mt-3" />
         </div>
 
         <Foot>

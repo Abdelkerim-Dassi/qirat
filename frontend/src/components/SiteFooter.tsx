@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { feedbackVisible } from '../lib/feedback'
 import { useI18n } from '../lib/i18n'
 import Socials from './brand/Socials'
+import PriceCredit from './PriceCredit'
 
 /** The foot of every screen: Qirat's accounts, one line of fine print, and the
  *  rest (how grades are made, where the numbers come from) behind one tap. */
@@ -24,6 +25,7 @@ export default function SiteFooter({ onFeedback }: { onFeedback: () => void }) {
         {open && (
           <div className="mt-2 space-y-1">
             <p>{t('foot.disclaimer')}</p>
+            <PriceCredit />
             <p dir="ltr" className="rtl:text-end">
               {t('foot.data')}: Binance,{' '}
               <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-text">

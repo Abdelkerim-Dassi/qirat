@@ -6,6 +6,7 @@ import './index.css'
 import App from './App'
 import CrashGuard from './components/CrashGuard'
 import I18nProvider from './components/I18nProvider'
+import { joinGroup, takeLeadLink } from './lib/group'
 import { takeKeepLink } from './lib/keep'
 import { applySavedTheme } from './lib/prefs'
 import { isOwner, ownerSwitchAtLoad } from './lib/source'
@@ -15,9 +16,12 @@ applySavedTheme()
 // A browser marked as ours (qirat.tn/#own-on) sends none; the switch is read
 // here, before the first page view can leave. So is a "keep my wallet" link
 // (qirat.tn/#keep-<id>): its id is a secret and must never be in a page view.
+// The same goes for a trainer's link (qirat.tn/#group-<name>-<key>).
 ownerSwitchAtLoad()
 takeKeepLink()
-inject({ beforeSend: (event) => (isOwner() ? null : { ...event, url: event.url.replace(/#keep-.*$/i, '') }) })
+takeLeadLink()
+joinGroup()
+inject({ beforeSend: (event) => (isOwner() ? null : { ...event, url: event.url.replace(/#(keep|group)-.*$/i, '') }) })
 
 const queryClient = new QueryClient()
 

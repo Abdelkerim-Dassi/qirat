@@ -7,6 +7,7 @@
 // reveal (server/replay.py). Storage can be blocked, so every access is
 // guarded and a game still works for the visit without it.
 
+import { groupStep } from './group'
 import { R } from './i18n-replay'
 import type { ReplayKey } from './i18n-replay'
 import { useI18n } from './i18n'
@@ -98,6 +99,7 @@ function remember(id: string, change: Played): void {
  */
 export function startGame(id: string): Game {
   track(played(id).started ? 'replay_again' : 'replay_start', id)
+  groupStep('start')
   remember(id, { started: true })
   const game: Game = { id, day: 0, moves: [] }
   saveGame(game)
@@ -107,6 +109,7 @@ export function startGame(id: string): Game {
 /** The last day is on screen. Counted once per browser as a finish, whether or not the server answers. */
 export function reachedEnd(id: string): void {
   if (!played(id).finished) track('replay_done', id)
+  groupStep('done')
   remember(id, { finished: true })
   markActive()
 }

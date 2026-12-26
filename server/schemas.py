@@ -60,3 +60,10 @@ class StatsEvent(BaseModel):
 
     event: str = Field(max_length=24)
     value: str | None = Field(default=None, max_length=24)
+
+
+class GroupRead(BaseModel):
+    """A trainer's page asking for its group's totals (``server/groups.py``)."""
+
+    group: str = Field(max_length=24)
+    key: str = Field(max_length=64)

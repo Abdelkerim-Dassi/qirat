@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode, SVGProps } from 'react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../lib/i18n'
 import { usePracticeT } from '../lib/i18n-practice'
+import { groupStep } from '../lib/group'
 import { RESTORED, chooseWallet, dismissLink, keepChanged, keepLink, keepWallet, retryLink, useKeep } from '../lib/keep'
 import type { LinkState } from '../lib/keep'
 import { LEARN_UI, LESSONS, READY_LESSONS } from '../lib/lessons'
@@ -38,6 +39,7 @@ import Caption from './brand/Caption'
 import Mascot from './brand/Mascot'
 import type { Mood } from './brand/Mascot'
 import { CoinIcon, KaratBadge, RiskChip } from './Rating'
+import RemindMe from './RemindMe'
 import SendToFriend from './SendToFriend'
 
 // The practice wallet, as a scene from the videos (reel.css):
@@ -169,6 +171,7 @@ export default function PracticeView({ onToast }: { onToast: (msg: string) => vo
     const next = withTrade(ledger, result)
     const trade = next.trades.at(-1)!
     const first = isFirstTradeEver(ledger)
+    groupStep('trade')
     if (first) track('practice_first', oneTap ? 'tap' : 'form')
     markActive()
     setLedger(next)
@@ -227,6 +230,7 @@ export default function PracticeView({ onToast }: { onToast: (msg: string) => vo
             {showKeep && (
               <div className={!traded ? 'order-5' : fresh ? 'order-1' : 'order-2'}>
                 <Keep id={keep.id} />
+                {traded && <RemindMe from="practice" className="mt-5 max-w-md" />}
               </div>
             )}
             {/* what to do after a first trade: at live prices little moves in a day */}

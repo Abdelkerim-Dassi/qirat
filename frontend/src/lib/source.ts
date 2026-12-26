@@ -4,18 +4,30 @@
 // bio: qirat.tn/t (TikTok), /i (Instagram), /f (Facebook), /w (WhatsApp),
 // /y (YouTube). Two more are sent in messages: /m by Instagram's automatic
 // reply to a keyword comment under a reel, and /s in "send it to a friend on
-// WhatsApp", the message a visitor sends from the site (SendToFriend).
+// WhatsApp", the message a visitor sends from the site (SendToFriend). And /r is
+// the link inside a "remind me in a week" calendar event (lib/reminder.ts).
+// A trainer's class has its own address, qirat.tn/g/<name> (lib/group.ts).
 // The server keeps daily totals only (server/stats.py): no cookie, no device
 // id, nothing about any one person.
 //
 // Our own browsers stay out of the numbers: qirat.tn/#own-on marks a browser
 // as ours, qirat.tn/#own-off removes the mark (see ownerSwitch below).
 
-export type Source = 't' | 'i' | 'f' | 'w' | 'y' | 'm' | 's'
+export type Source = 't' | 'i' | 'f' | 'w' | 'y' | 'm' | 's' | 'r'
 export type Place = 'quiz' | 'practice' | 'footer'
 
-const PATHS: Record<string, Source> = { '/t': 't', '/i': 'i', '/f': 'f', '/w': 'w', '/y': 'y', '/m': 'm', '/s': 's' }
+const PATHS: Record<string, Source> = { '/t': 't', '/i': 'i', '/f': 'f', '/w': 'w', '/y': 'y', '/m': 'm', '/s': 's', '/r': 'r' }
 const SOURCES: readonly string[] = Object.values(PATHS)
+/** The groups (server/stats.py, GROUP_CODES) and the language each one's address opens in. */
+export const GROUPS: Record<string, 'en' | 'fr' | 'ar'> = {
+  olive: 'fr',
+  jasmin: 'fr',
+  corail: 'fr',
+  dune: 'fr',
+  cactus: 'fr',
+  demo: 'fr',
+}
+const GROUP_PATH = /^\/g(?:\/(.*))?$/
 const SRC_KEY = 'qirat.src'
 const SEEN_KEY = 'qirat.seen'
 const VISIT_KEY = 'qirat.visit'
@@ -98,6 +110,10 @@ export function track(event: string, value?: string): void {
 export interface Arrival {
   /** The short address used for this visit, if any. */
   source: Source | null
+  /** The group whose address opened this visit (qirat.tn/g/<name>), if any. */
+  group: string | null
+  /** A group address with a name we don't know: most likely a typing mistake. */
+  badGroup: boolean
   /** True the first time this browser opens Qirat. */
   firstVisit: boolean
 }
@@ -110,14 +126,16 @@ export function arrive(): Arrival {
   ownerSwitchAtLoad() // first, so the visit that turns the mark on is not counted itself
   const path = window.location.pathname.replace(/\/+$/, '').toLowerCase()
   const source = PATHS[path] ?? null
+  const named = GROUP_PATH.exec(path)
+  const group = named && Object.keys(GROUPS).includes(named[1] ?? '') ? named[1] : null
   const firstVisit = read('local', SEEN_KEY) === null
   write('local', SEEN_KEY, '1')
   if (source) write('local', SRC_KEY, source)
 
   // one visit per browser session, or again if they come back through a tagged address
   const counted = read('session', VISIT_KEY)
-  const label = source ?? 'direct'
-  if (counted === null || (source && counted !== source)) {
+  const label: Source | 'g' | 'direct' = group ? 'g' : (source ?? 'direct')
+  if (counted === null || ((group || source) && counted !== label)) {
     track('visit', label)
     write('session', VISIT_KEY, label)
   }
@@ -125,6 +143,12 @@ export function arrive(): Arrival {
   // A new or tagged visitor lands on the first screen (HomeView), which leads
   // to the practice wallet and lesson 1. A link that names a screen
   // (#practice, a lesson) opens that screen.
+
+  if (named) {
+    // A group's address opens the Time machine. It is tidied at once, so a link
+    // copied from here doesn't bring a friend into the class.
+    window.history.replaceState(null, '', `/${window.location.search}${window.location.hash || '#replay'}`)
+  }
 
   if (source) {
     // Tidy the address so a copied link doesn't pass "came from TikTok" on to
@@ -134,7 +158,7 @@ export function arrive(): Arrival {
     }, 3000)
   }
 
-  arrival = { source, firstVisit }
+  arrival = { source, group, badGroup: named !== null && group === null, firstVisit }
   return arrival
 }
 

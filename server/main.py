@@ -37,7 +37,7 @@ from fastapi.staticfiles import StaticFiles
 
 from advisor_engine import build_market_brief, normalize_asset_ids, parse_holdings
 
-from . import ai, cards, keep, paper, replay, stats, telegram_bot, track_record
+from . import ai, cards, groups, keep, paper, reminder, replay, stats, telegram_bot, track_record
 from .cache import TTLCache, brief_cache
 from .ratelimit import RateLimiter, check_ai_allowance
 from .schemas import (
@@ -70,6 +70,10 @@ app.include_router(paper.router)
 app.include_router(keep.router)
 # Time machine (a past month replayed with pretend money): /api/replay/finish
 app.include_router(replay.router)
+# A group's totals for its trainer: /api/group/totals
+app.include_router(groups.router)
+# "Remind me in a week", as a calendar file: /api/reminder.ics
+app.include_router(reminder.router)
 
 
 _AI_DOWN = "The AI helper could not answer just now. Please try again in a minute."

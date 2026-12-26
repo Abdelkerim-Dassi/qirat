@@ -13,6 +13,7 @@
 // and the lesson list goes last so a cut would only shorten that.
 
 import type { Lang, UIKey } from './i18n'
+import { G } from './i18n-group'
 import { P } from './i18n-practice'
 import { R } from './i18n-replay'
 import { INVITE } from './invite'
@@ -50,13 +51,13 @@ export function siteMap(lang: Lang, t: T): string {
       `or the Practice tab after the first practice trade, card ${tt('home.replayH')}. Its title inside: ${tr('title')}. ` +
       `Two trips, ${tr('trip', 1)} #replay-m1 and ${tr('trip', 2)} #replay-m2: 30 real days from the past, 4 hidden coins (A to D), 1000 pretend dollars. ` +
       `Tap ${tr('start')}, tap a coin to buy or sell it, then ${tr('next')} or ${tr('skip')}; at the end ${tr('seeResult')}: ` +
-      `the result next to simply holding Bitcoin, the real coins and dates, and ${tr('share')}.`,
+      `the result next to simply holding Bitcoin, the real coins and dates, ${tr('share')}, and ${q(G.remind[lang])} (puts a reminder in the user's own calendar).`,
 
     `PRACTICE #practice, tab ${tt('nav.practice')}: the practice wallet, 1000 pretend USDT at live prices. Before any trade: ${tp('firstBuy', 100)}. ` +
       `Then ${tp('trade')}: pick one of 18 coins, ${tp('buy')} or ${tp('sell')}, the amount, then ${tp('confirmBuy')} or ${tp('confirmSell')}. ` +
       'Market orders at the live price only: no limit or stop-loss orders, no leverage, no short selling. ' +
       `After the first trade, top to bottom on a phone: ${tp('balance')} (compared with just holding BTC); ` +
-      `${tp('keepButton')} (a private link that opens the same wallet and lesson progress in another browser; no account, no name); ` +
+      `${tp('keepButton')} (a private link that opens the same wallet and lesson progress in another browser; no account, no name) and ${q(G.remind[lang])}; ` +
       `the Time machine card; ${tp('trade')}; ${tp('coach')}; ${tp('history')}; ` +
       `at the very bottom ${tp('reset')} (start again with 100, 500 or 1000) and ${tp('rulesOpen')}. No deposits, withdrawals or transfers.`,
 

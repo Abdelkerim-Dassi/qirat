@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import { learnPath } from './route'
-import { arrive, inTunisia } from './source'
+import { GROUPS, arrive, inTunisia } from './source'
 
 export type Lang = 'en' | 'fr' | 'ar'
 export const LANGS: { code: Lang; label: string; short: string }[] = [
@@ -675,7 +675,11 @@ export function initialLang(): Lang {
   // No choice made yet. A visit through a platform address (qirat.tn/t, /i,
   // /f, /w, /y, /m) comes from an Arabic post, so it opens in Arabic. So does
   // /s, a friend's message: most are sent from the site in Arabic.
-  if (arrive().source) return 'ar'
+  // A group's address opens in the language its trainer teaches in.
+  const { source, group, badGroup } = arrive()
+  if (group) return GROUPS[group]
+  if (badGroup) return 'fr' // a mistyped one: every group so far is taught in French
+  if (source) return 'ar'
   const nav = (navigator.language || 'en').slice(0, 2).toLowerCase()
   if (nav === 'fr' || nav === 'ar') return nav
   // Many phones in Tunisia are set to English; the audience still reads Arabic.

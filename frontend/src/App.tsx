@@ -3,6 +3,7 @@ import AskBubble from './components/AskBubble'
 import BotInvite from './components/BotInvite'
 import CoinList from './components/CoinList'
 import FeedbackModal from './components/FeedbackModal'
+import GroupView from './components/GroupView'
 import GuideModal from './components/GuideModal'
 import HomeView from './components/HomeView'
 import LearnView from './components/LearnView'
@@ -16,6 +17,7 @@ import TodayHero from './components/TodayHero'
 import TrackRecord from './components/TrackRecord'
 import { DEFAULT_CONFIG, toAnalyzeParams, useAppStatus, useBrief } from './hooks/useBrief'
 import type { AdvisorConfig } from './hooks/useBrief'
+import { takeLeadLink } from './lib/group'
 import { useI18n } from './lib/i18n'
 import { openTakenLink, startKeep, takeKeepLink } from './lib/keep'
 import { loadConfig, saveConfig } from './lib/prefs'
@@ -31,6 +33,7 @@ function viewFromHash(): View {
   if (id.startsWith('learn-')) return 'learn'
   // the Time machine, and a link to one of its scenarios: #replay, #replay-<id>
   if (id === 'replay' || id.startsWith('replay-')) return 'replay'
+  if (id === 'group') return 'group'
   return VIEWS.some((v) => v.id === id) ? (id as View) : 'home'
 }
 
@@ -66,6 +69,7 @@ export default function App() {
       if (own) setToast(t(`own.${own}`))
       // a "keep my wallet" link opened in a page that is already open
       if (takeKeepLink()) void openTakenLink()
+      takeLeadLink()
       setView(viewFromHash())
     }
     window.addEventListener('hashchange', onHash)
@@ -92,7 +96,7 @@ export default function App() {
   // The first screen, Practice and the Time machine don't use the market brief, so a
   // visitor who lands there doesn't wait for it (or pay for it on mobile data).
   // It loads the first time a screen that shows it is opened, and stays on.
-  const showsBrief = view !== 'home' && view !== 'practice' && view !== 'replay'
+  const showsBrief = view !== 'home' && view !== 'practice' && view !== 'replay' && view !== 'group'
   const [briefOn, setBriefOn] = useState(showsBrief)
   if (showsBrief && !briefOn) setBriefOn(true)
   const briefQuery = useBrief(config, briefOn)
@@ -142,6 +146,7 @@ export default function App() {
         {view === 'record' && <TrackRecord />}
         {view === 'practice' && <PracticeView onToast={setToast} />}
         {view === 'replay' && <TimeMachineView onView={go} />}
+        {view === 'group' && <GroupView />}
         {view === 'learn' && <LearnView brief={brief} onView={go} />}
         {view === 'portfolio' && (
           <PortfolioView
@@ -152,7 +157,7 @@ export default function App() {
         )}
 
         {/* Learn and Practice show their own after a passed quiz or a trade. */}
-        {view !== 'home' && view !== 'learn' && view !== 'practice' && view !== 'replay' && <BotInvite place="footer" />}
+        {view !== 'home' && view !== 'learn' && view !== 'practice' && view !== 'replay' && view !== 'group' && <BotInvite place="footer" />}
       </main>
 
       <SiteFooter onFeedback={() => setShowFeedback(true)} />

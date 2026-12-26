@@ -56,6 +56,12 @@ def test_read_ignores_days_outside_the_window():
         ("share", "lesson", "share:lesson"),
         ("chat_open", "learn", "chat_open:learn"),
         ("chat_open", "practice", "chat_open:practice"),
+        ("visit", "r", "visit:r"),
+        ("visit", "g", "visit:g"),
+        ("remind", "replay", "remind:replay"),
+        ("remind", "practice", "remind:practice"),
+        ("group", "olive:open", "group:olive:open"),
+        ("group", "demo:week2", "group:demo:week2"),
     ],
 )
 def test_client_events_that_count(event, value, field):
@@ -86,6 +92,13 @@ def test_client_events_that_count(event, value, field):
         ("scamcheck", "high"),  # counted on the server, not reported by the browser
         ("bot_start", "t-scam"),
         ("made_up", None),
+        ("remind", None),
+        ("remind", "home"),
+        ("group", None),
+        ("group", "olive"),
+        ("group", "olive:won"),  # results are never reported
+        ("group", "acme:open"),
+        ("view", "group"),  # a trainer's own page is not a visitor's screen
     ],
 )
 def test_client_events_that_are_refused(event, value):
@@ -101,6 +114,7 @@ def test_client_events_that_are_refused(event, value):
         ("y-footer", "bot_start:y-footer"),
         ("m-practice", "bot_start:m-practice"),
         ("s-quiz", "bot_start:s-quiz"),
+        ("r-practice", "bot_start:r-practice"),
         ("", "bot_start:direct"),
         (None, "bot_start:direct"),
         ("free-money", "bot_start:other"),
@@ -156,7 +170,7 @@ def test_every_short_address_on_the_site_is_counted_by_the_server():
     paths = re.search(r"const PATHS: Record<string, Source> = \{([^}]*)\}", text)
     assert paths, "PATHS not found in source.ts"
     letters = re.findall(r"'/(\w+)': '(\w+)'", paths.group(1))
-    assert {path for path, _ in letters} >= {"t", "i", "f", "w", "y", "m", "s"}
+    assert {path for path, _ in letters} >= {"t", "i", "f", "w", "y", "m", "s", "r"}
     for path, source in letters:
         assert path == source and source in stats.SOURCES, path
 

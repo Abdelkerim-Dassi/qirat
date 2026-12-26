@@ -11,6 +11,7 @@
 // "Something real" is a practice trade, a lesson passed or a Time machine
 // scenario played to the end. Nothing leaves the browser but those counts.
 
+import { groupReturn } from './group'
 import { passMilestones } from './learnProgress'
 import { track } from './source'
 
@@ -56,6 +57,7 @@ function store(next: Active): boolean {
 
 /** Call when the visitor does something real. Counts only what is new for this browser. */
 export function markActive(now: Date = new Date()): void {
+  groupReturn(now) // by days since joining, so before the week and month are compared
   const week = isoWeek(now)
   const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   const was = load()

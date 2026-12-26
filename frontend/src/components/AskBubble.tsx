@@ -36,6 +36,7 @@ const SCREENS: Record<View, string> = {
   today: "Today: each coin's karat and risk, and the market weather",
   portfolio: 'Portfolio: the coins and amounts the user typed in, kept only in this browser',
   record: 'the track record of past grades',
+  group: 'the private page of a trainer: how many people of their group started, finished or came back, no names',
 }
 
 function pageContext(view: View, id: string, lang: Lang, site_map: string): PageContext {

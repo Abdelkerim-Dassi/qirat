@@ -27,6 +27,8 @@ KEEP_DAYS = 400  # long enough to compare this Ramadan with the next
 # Short paths typed from a video or tapped in a bio: qirat.tn/t, /i, /f, /w, /y.
 # /m is the link in Instagram's automatic reply to a keyword comment under a
 # reel, and /s the link in the message a visitor sends a friend from the site.
+# /r is the link inside the "remind me in a week" calendar reminder. A group's own
+# address (/g/<name>, below) is counted as "g".
 SOURCES = {
     "t": "TikTok",
     "i": "Instagram",
@@ -35,6 +37,8 @@ SOURCES = {
     "y": "YouTube",
     "m": "Instagram message",
     "s": "Shared by a visitor",
+    "r": "Calendar reminder",
+    "g": "Group link",
     "direct": "Direct",
 }
 VIEWS = {"home", "today", "learn", "practice", "replay", "portfolio", "record"}
@@ -72,6 +76,16 @@ SOCIALS = {"tiktok", "instagram", "youtube", "facebook", "telegram"}
 # practice trade and after each lesson passed: a tap, by where it was offered.
 # The message carries qirat.tn/s, so what it brings back is visit:s.
 SHARES = {"practice", "lesson"}
+# "Remind me in a week" (server/reminder.py): a tap, by where it was offered.
+REMINDS = {"replay", "practice"}
+# Groups: a trainer's class opens qirat.tn/g/<name>. Neutral names, so nothing here
+# says who a group is; "demo" is ours, for testing. Each step is counted once per
+# browser: opened the link, started a trip, finished one, made a first trade in the
+# practice wallet since joining, did something real on a later day, and again at
+# least 7 days after joining. Only totals: the trainer's page (server/groups.py)
+# cannot say who. frontend/src/lib/group.ts holds the same two lists.
+GROUP_CODES = ("olive", "jasmin", "corail", "dune", "cactus", "demo")
+GROUP_STEPS = ("open", "start", "done", "trade", "day2", "week2")
 
 # What the browser may report, and the values each event accepts.
 CLIENT_EVENTS: dict[str, set[str] | None] = {
@@ -99,6 +113,8 @@ CLIENT_EVENTS: dict[str, set[str] | None] = {
     "chat_open": VIEWS,
     # a link in a chat answer tapped, by the screen it opens
     "chat_go": VIEWS,
+    "remind": REMINDS,
+    "group": {f"{code}:{step}" for code in GROUP_CODES for step in GROUP_STEPS},
 }
 
 _memory: dict[str, dict[str, int]] = {}
@@ -135,7 +151,7 @@ def client_field(event: str, value: str | None) -> str | None:
 
 
 # "scam" stays readable: links made before the Scam check was removed (2026-11-20) still say it
-_START = re.compile(r"^(t|i|f|w|y|m|s|web)-(scam|quiz|practice|footer)$")
+_START = re.compile(r"^(t|i|f|w|y|m|s|r|web)-(scam|quiz|practice|footer)$")
 
 
 def bot_start_field(payload: str | None) -> str:
@@ -190,6 +206,14 @@ def read(days: int = 30, today: date | None = None) -> dict[str, Any]:
     }
 
 
+def group_totals(code: str, days: int = 90) -> dict[str, int] | None:
+    """How many browsers of a group reached each step; None when the store is down."""
+    data = read(days)
+    if not data.get("ok"):
+        return None
+    return {step: data["totals"].get(f"group:{code}:{step}", 0) for step in GROUP_STEPS}
+
+
 def _sum(totals: dict[str, int], prefix: str) -> int:
     return sum(v for k, v in totals.items() if k == prefix or k.startswith(prefix + ":"))
 
@@ -217,6 +241,8 @@ def owner_report(days: int = 7) -> str:
         f" · practice tapped: {t.get('start:practice', 0)}",
         f"Sent to a friend on WhatsApp: {_sum(t, 'share')}  ({_by(t, 'share')})"
         f" · visits from those messages: {t.get('visit:s', 0)}",
+        f"Reminders asked for: {_sum(t, 'remind')}  ({_by(t, 'remind')}) · visits from them: {t.get('visit:r', 0)}",
+        f"Groups: {_by(t, 'group')}",
         f"Lessons opened: {t.get('lesson_open', 0)} · passed: {t.get('lesson_pass', 0)}",
         f"People who passed a first lesson: {t.get('lesson_first', 0)} · finished Level 1: {t.get('level_done:1', 0)}"
         f" · Level 2: {t.get('level_done:2', 0)} · Level 3: {t.get('level_done:3', 0)}",
