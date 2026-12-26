@@ -306,6 +306,10 @@
   body:has([data-dock]) .ask-fab {
     bottom: calc(11.25rem + env(safe-area-inset-bottom));
   }
+  /* while a coin is open for trading, the bubble would sit on the buy and sell buttons */
+  body:has([data-trade]) .ask-fab {
+    visibility: hidden; /* not display: the button's `flex` class would win */
+  }
 }
 @media (min-width: 768px) {
   .ask-fab {

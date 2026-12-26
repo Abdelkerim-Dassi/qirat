@@ -560,30 +560,34 @@ function TradePanel({
   const heldValue = held ? held.qty * price : 0
   const canBuy = wallet.cash >= REPLAY_RULES.minTradeUsdt
   return (
-    <div className="space-y-2.5" role="group" aria-label={tr('coin', { k: coinKey })}>
-      <div className="flex items-center gap-3">
-        <p className="poster w-14 shrink-0 text-[22px]">{buy}</p>
-        {canBuy ? (
-          <div className="grid flex-1 grid-cols-3 gap-2">
-            {[0.25, 0.5, 1].map((f) => (
-              <TradeButton key={f} onClick={() => onTrade({ day, side: 'buy', coin: coinKey, usdt: f === 1 ? wallet.cash : wallet.cash * f })}>
-                <span className="num block text-[17px] font-semibold" dir="ltr">
-                  {f * 100}%
-                </span>
-                <span className="num block text-[12.5px] text-muted" dir="ltr">
-                  {dollars(wallet.cash * f, 0)}
-                </span>
-              </TradeButton>
-            ))}
-          </div>
-        ) : (
-          <p className="flex min-h-[3.25rem] flex-1 items-center text-sm text-muted">{tr('noCash')}</p>
-        )}
-      </div>
+    // one label column for both rows, as wide as the longer word ("Acheter" is wider than "Buy")
+    <div
+      data-trade
+      className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2.5"
+      role="group"
+      aria-label={tr('coin', { k: coinKey })}
+    >
+      <p className="poster text-[22px]">{buy}</p>
+      {canBuy ? (
+        <div className="grid grid-cols-3 gap-2">
+          {[0.25, 0.5, 1].map((f) => (
+            <TradeButton key={f} onClick={() => onTrade({ day, side: 'buy', coin: coinKey, usdt: f === 1 ? wallet.cash : wallet.cash * f })}>
+              <span className="num block text-[17px] font-semibold" dir="ltr">
+                {f * 100}%
+              </span>
+              <span className="num block text-[12.5px] text-muted" dir="ltr">
+                {dollars(wallet.cash * f, 0)}
+              </span>
+            </TradeButton>
+          ))}
+        </div>
+      ) : (
+        <p className="flex min-h-[3.25rem] items-center text-sm text-muted">{tr('noCash')}</p>
+      )}
       {held && (
-        <div className="flex items-center gap-3">
-          <p className="poster w-14 shrink-0 text-[22px]">{sell}</p>
-          <div className="grid flex-1 grid-cols-2 gap-2">
+        <>
+          <p className="poster text-[22px]">{sell}</p>
+          <div className="grid grid-cols-2 gap-2">
             {([0.5, 1] as const).map((f) => (
               <TradeButton key={f} onClick={() => onTrade({ day, side: 'sell', coin: coinKey, fraction: f })}>
                 <span className="block text-[17px] font-semibold">{f === 1 ? tr('all') : tr('half')}</span>
@@ -593,7 +597,7 @@ function TradePanel({
               </TradeButton>
             ))}
           </div>
-        </div>
+        </>
       )}
     </div>
   )
