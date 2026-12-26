@@ -1,8 +1,13 @@
-# AI Crypto Advisor — SignalDesk
+# Qirat
 
-A hybrid crypto decision-support app: a fast, free **rule-based engine** scores each coin 0–100 and rates its setup STRONG / NEUTRAL / WEAK from live market data (gated by a BTC 200-day market regime), and **Claude** turns those numbers into a readable market briefing plus a grounded chat. React dashboard, FastAPI backend, one deployable service.
+A crypto learning app for beginners, in Arabic, English and French. Live at **[qirat.tn](https://qirat.tn)**.
 
-Decision support, not financial advice.
+- **Learn:** 22 short lessons, each with a quiz.
+- **Practise:** a wallet with pretend money at live prices.
+- **Check the risk:** a karat grade and a risk level for each coin, computed by rules from market data, not by the LLM.
+- **Ask:** a chat on every screen that answers from those numbers.
+
+For learning, not financial advice. The repository keeps the project's first name, SignalDesk.
 
 ## Architecture
 
