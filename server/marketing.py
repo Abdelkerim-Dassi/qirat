@@ -26,7 +26,7 @@ from . import telegram_bot as bot
 from .cache import TTLCache
 
 REPO_RAW = os.getenv(
-    "MARKETING_RAW_BASE", "https://raw.githubusercontent.com/Abdelkerim-Dassi/signal-desk/main"
+    "MARKETING_RAW_BASE", "https://raw.githubusercontent.com/Abdelkerim-Dassi/qirat/main"
 )
 QUEUE_PATH = "marketing/queue.json"
 LOCAL_QUEUE = Path(__file__).resolve().parent.parent / QUEUE_PATH

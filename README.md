@@ -7,7 +7,7 @@ A crypto learning app for beginners, in Arabic, English and French. Live at **[q
 - **Check the risk:** a karat grade and a risk level for each coin, computed by rules from market data, not by the LLM.
 - **Ask:** a chat on every screen that answers from those numbers.
 
-For learning, not financial advice. The repository keeps the project's first name, SignalDesk.
+For learning, not financial advice. The project was first called SignalDesk, and some older notes still use that name.
 
 ## Architecture
 
